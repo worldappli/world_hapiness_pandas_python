@@ -2,7 +2,8 @@ import pandas as pd
 import os
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sqlalchemy import create_engine
+from dotenv import load_dotenv
+from sqlalchemy import URL, create_engine
 from sympy import false
 
 import mapping
@@ -82,8 +83,16 @@ for i in range(len(dataframes)) :
 
 
 #Postgres Verbindung
+load_dotenv()  # lit le fichier .env (jamais publié, voir .env.example)
 engine = create_engine(
-    "postgresql+psycopg2://postgres:ruben@localhost:5432/happiness_db"
+    URL.create(
+        "postgresql+psycopg2",
+        username=os.environ["PGUSER"],
+        password=os.environ["PGPASSWORD"],
+        host=os.environ["PGHOST"],
+        port=int(os.environ["PGPORT"]),
+        database=os.environ["PGDATABASE"],
+    )
 )
 #Daten schereiben
 df_all.to_sql(
